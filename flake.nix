@@ -33,18 +33,33 @@
           ];
         };
 
-        # Apply RUNPATH fix and update to v0.21.0 using overrideAttrs
+        # Apply RUNPATH fix and update to v0.40.22 using overrideAttrs
         ollama-cuda-rtx5090 = ollama-cuda-fixed.overrideAttrs (oldAttrs: {
-          # Override to v0.21.0
-          version = "0.21.0";
+          # Override to v0.40.22
+          version = "0.40.22";
           src = pkgs.fetchFromGitHub {
             owner = "ollama";
             repo = "ollama";
-            rev = "v0.21.0";
-            sha256 = "sha256-DtrYopNtndQXq9Xjriw5Bqell9A8RHPOvgDF8BlKtdU=";
+            rev = "v0.40.22";
+            sha256 = "sha256-uk1kQPYOdrcMJlZAIKwBcbn8LALEKEnQIcsMtkBz3As=";
             fetchSubmodules = true;
           };
-          vendorHash = "sha256-Lc1Ktdqtv2VhJQssk8K1UOimeEjVNvDWePE9WkamCos=";
+          vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+
+          # nixpkgs pre-stages llama.cpp from passthru and fails postPatch if
+          # passthru.llamaCppVersion differs from the LLAMA_CPP_VERSION file in src.
+          # Must match LLAMA_CPP_VERSION of the Ollama release above.
+          # update-ollama-version.sh updates this pin. It uses `hash` (not `sha256`) so
+          # the script's Ollama source-hash sed does not match it.
+          passthru = (oldAttrs.passthru or { }) // rec {
+            llamaCppVersion = "b13085";
+            llamaCppSrc = pkgs.fetchFromGitHub {
+              owner = "ggml-org";
+              repo = "llama.cpp";
+              tag = llamaCppVersion;
+              hash = "sha256-g48L4XlzRq3ONWpZj0LrO69j5eWQRiQHFCT2wgD8vTc=";
+            };
+          };
 
           # Skip tests that fail in sandbox or on aarch64
           preCheck = (oldAttrs.preCheck or "") + ''
