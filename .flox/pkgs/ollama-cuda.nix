@@ -2,19 +2,12 @@
 
 # Override the upstream ollama-cuda to:
 # 1. Use latest stable Ollama v0.40.22
-# 2. Build for all 9 GPU architectures including RTX 5090 (sm_120)
+# 2. Build only for Blackwell consumer GPUs (sm_120, RTX 5090)
 # 3. Fix RUNPATH to remove stub libraries and allow Flox LD_AUDIT to work
 (ollama-cuda.override {
   acceleration = "cuda";
+  # nixpkgs builds ollama-cuda with CUDA 13.x, which has no sm_52/sm_61 support.
   cudaArches = [
-    "sm_52"   # Maxwell - GTX 9xx
-    "sm_61"   # Pascal - GTX 10xx
-    "sm_75"   # Turing - RTX 20xx
-    "sm_80"   # Ampere - RTX 30xx
-    "sm_86"   # Ampere mobile
-    "sm_89"   # Ada Lovelace - RTX 40xx
-    "sm_90"   # Hopper - H100
-    "sm_100"  # Blackwell datacenter
     "sm_120"  # Blackwell consumer - RTX 5090
   ];
 }).overrideAttrs (oldAttrs: {
@@ -27,7 +20,7 @@
     sha256 = "sha256-uk1kQPYOdrcMJlZAIKwBcbn8LALEKEnQIcsMtkBz3As=";
     fetchSubmodules = true;
   };
-  vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+  vendorHash = "sha256-uve9hwFUf+AJC05tu8R5jii6llDGyEe3ZCxnnvede78=";
 
   # nixpkgs pre-stages llama.cpp from passthru and fails postPatch if
   # passthru.llamaCppVersion differs from the LLAMA_CPP_VERSION file in src.
